@@ -84,7 +84,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1
 
 `package.ps1` 会在 `dist/` 生成安装 ZIP 和校验文件。运行 `test-package.ps1` 可在临时目录验证安装、升级、快捷方式和卸载。测试保留用户数据，并且不会改动当前用户的开始菜单或 Nexus。
 
-如果想校验下载，可在 PowerShell 中运行 `Get-FileHash .\AppHouse-1.2.0-win-x64.zip`，然后与 Releases 里同名 `.sha256` 文件的第一列比较。
+如果想校验下载，可在 PowerShell 中运行 `Get-FileHash .\AppHouse-1.2.1-win-x64.zip`（按实际下载的文件名填写），然后与 Releases 里同名 `.sha256` 文件的第一列比较。
 
 ## English quick start
 

@@ -41,7 +41,7 @@ try {
         if (-not $startMenu) { throw '无法找到当前用户的开始菜单文件夹。' }
     }
 
-    $files = @('AppHouse.exe', 'AppHouse.ico', 'Uninstall.ps1', 'Uninstall.cmd')
+    $files = @('AppHouse.exe', 'AppHouse.ico', 'Uninstall.ps1', 'Uninstall.cmd', 'Shortcut.ps1')
     foreach ($name in $files) {
         if (-not (Get-PlainFile (Join-Path $PSScriptRoot $name))) {
             throw "安装包中缺少 $name。请先解压整个 ZIP，再运行 Install.cmd。"
@@ -69,10 +69,10 @@ try {
         throw '请关闭正在运行的 AppHouse（可按 Esc），再重新运行安装。'
     }
 
-    $shell = New-Object -ComObject WScript.Shell
+    . (Join-Path $PSScriptRoot 'Shortcut.ps1')
     $shortcuts = @((Join-Path $installDirectory 'AppHouse.lnk'), (Join-Path $startMenu 'AppHouse.lnk'))
     foreach ($path in $shortcuts) {
-        if ((Get-PlainFile $path) -and $shell.CreateShortcut($path).TargetPath -ine $appExe) {
+        if ((Get-PlainFile $path) -and [AppHouse.Setup.Shortcut]::ReadTarget($path) -ine $appExe) {
             throw "发现同名快捷方式占用安装位置。请先移动或重命名该快捷方式：$path"
         }
     }
@@ -84,13 +84,7 @@ try {
     }
     [IO.File]::WriteAllText((Join-Path $installDirectory '.apphouse-install'), 'AppHouse per-user installation')
     foreach ($path in $shortcuts) {
-        $shortcut = $shell.CreateShortcut($path)
-        $shortcut.TargetPath = $appExe
-        $shortcut.Arguments = ''
-        $shortcut.IconLocation = (Join-Path $installDirectory 'AppHouse.ico') + ',0'
-        $shortcut.WorkingDirectory = $installDirectory
-        $shortcut.Description = 'AppHouse'
-        $shortcut.Save()
+        [AppHouse.Setup.Shortcut]::Write($path,$appExe,$installDirectory,(Join-Path $installDirectory 'AppHouse.ico'))
     }
 
     Write-Host 'AppHouse 安装完成。请从开始菜单搜索 AppHouse。' -ForegroundColor Green
@@ -99,5 +93,6 @@ try {
     exit 0
 } catch {
     Write-Host "安装失败。$($_.Exception.Message)" -ForegroundColor Red
+    if ($TestRoot) { Write-Host $_.ScriptStackTrace }
     exit 1
 }

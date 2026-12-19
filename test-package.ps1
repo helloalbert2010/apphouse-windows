@@ -12,12 +12,11 @@ if ((Get-FileHash -LiteralPath $archiveFile.FullName -Algorithm SHA256).Hash -in
 
 $root = Join-Path ([IO.Path]::GetTempPath()) ('AppHouse test ' + [Guid]::NewGuid().ToString('N'))
 $extract = Join-Path $root 'Extracted files'
-$testRoot = Join-Path $root ('User ' + [char]0x6D4B + [char]0x8BD5 + ' (&)')
+$testRoot = Join-Path $root ('User ' + [char]0x6D4B + [char]0x8BD5 + [char]::ConvertFromUtf32(0x1F30E) + ' (&)')
 $programs = Join-Path $testRoot 'Programs\AppHouse'
 $start = Join-Path $testRoot 'StartMenu\AppHouse.lnk'
 $app = Join-Path $programs 'AppHouse.exe'
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$com = New-Object -ComObject WScript.Shell
 
 function Run-AppHouseScript([string]$Path) {
     & $ps -NoLogo -NoProfile -ExecutionPolicy Bypass -File $Path -TestRoot $testRoot
@@ -26,9 +25,10 @@ function Run-AppHouseScript([string]$Path) {
 
 try {
     Expand-Archive -LiteralPath $archiveFile.FullName -DestinationPath $extract
-    $expected = @('AppHouse.exe','AppHouse.ico','Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1','README.md')
+    $expected = @('AppHouse.exe','AppHouse.ico','Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1','Shortcut.ps1','README.md')
     $actual = @(Get-ChildItem -LiteralPath $extract -Force | Select-Object -ExpandProperty Name)
     if (Compare-Object $expected $actual) { throw "Unexpected ZIP contents: $($actual -join ', ')" }
+    . (Join-Path $extract 'Shortcut.ps1')
 
     $installer = Join-Path $extract 'Install.ps1'
     Run-AppHouseScript $installer
@@ -36,7 +36,7 @@ try {
         throw 'Installed app does not match the ZIP'
     }
     foreach ($linkPath in $start, (Join-Path $programs 'AppHouse.lnk')) {
-        if (-not (Test-Path -LiteralPath $linkPath) -or $com.CreateShortcut($linkPath).TargetPath -ine $app) {
+        if (-not (Test-Path -LiteralPath $linkPath) -or [AppHouse.Setup.Shortcut]::ReadTarget($linkPath) -ine $app) {
             throw "Wrong shortcut target: $linkPath"
         }
     }

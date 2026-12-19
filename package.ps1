@@ -12,7 +12,7 @@ $dist = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('AppHouse-package-' + [Guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($stage)
 $files = @($exe,$icon,(Join-Path $PSScriptRoot 'README.md'))
-foreach ($entry in 'Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1') {
+foreach ($entry in 'Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1','Shortcut.ps1') {
     $files += Join-Path $PSScriptRoot ('public\' + $entry)
 }
 try {

@@ -46,16 +46,16 @@ try {
         throw '请关闭正在运行的 AppHouse（可按 Esc），再重新运行卸载。'
     }
 
-    $shell = New-Object -ComObject WScript.Shell
+    . (Join-Path $PSScriptRoot 'Shortcut.ps1')
     $shortcuts = @((Join-Path $installDirectory 'AppHouse.lnk'))
     if ($startMenu) { $shortcuts += (Join-Path $startMenu 'AppHouse.lnk') }
     $remove = @($appExe)
     foreach ($path in $shortcuts) {
-        if ((Get-PlainFile $path) -and $shell.CreateShortcut($path).TargetPath -ieq $appExe) {
+        if ((Get-PlainFile $path) -and [AppHouse.Setup.Shortcut]::ReadTarget($path) -ieq $appExe) {
             $remove += $path
         }
     }
-    foreach ($name in @('AppHouse.ico', 'Uninstall.cmd', 'Uninstall.ps1')) {
+    foreach ($name in @('AppHouse.ico', 'Uninstall.cmd', 'Uninstall.ps1', 'Shortcut.ps1')) {
         $path = Join-Path $installDirectory $name
         if (Get-PlainFile $path) { $remove += $path }
     }
@@ -78,5 +78,6 @@ try {
     exit 0
 } catch {
     Write-Host "卸载失败。$($_.Exception.Message)" -ForegroundColor Red
+    if ($TestRoot) { Write-Host $_.ScriptStackTrace }
     exit 1
 }

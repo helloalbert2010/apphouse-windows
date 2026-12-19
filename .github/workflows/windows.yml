@@ -1,0 +1,16 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build, package and test
+        shell: powershell
+        run: .\test-package.ps1

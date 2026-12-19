@@ -1,0 +1,8 @@
+/bin/
+/dist/
+/assets/AppHouse.jpg
+/Nexus.ps1
+/*.cmd
+/.vs/
+*.user
+*.suo
